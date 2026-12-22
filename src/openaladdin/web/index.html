@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenALADDIN — Investment Analytics</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">OA</div>
+        <div>
+          <h1>OpenALADDIN</h1>
+          <p>Investment analytics</p>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Analytics modules">
+        <button class="tab active" data-tab="forecast" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>
+          <span>Future Prediction</span>
+        </button>
+        <button class="tab" data-tab="risk" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M12 8v4M12 15.5v.5"/></svg>
+          <span>Risk (VaR)</span>
+        </button>
+        <button class="tab" data-tab="stress" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
+          <span>Stress &amp; Drawdown</span>
+        </button>
+        <button class="tab" data-tab="attribution" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15v-4M12 15V7M16 15v-6M20 15V9"/></svg>
+          <span>Attribution</span>
+        </button>
+        <button class="tab" data-tab="performance" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 3 6-8"/><path d="M15 7h4v4"/></svg>
+          <span>Performance</span>
+        </button>
+        <button class="tab" data-tab="bonds" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4M7 14h7M17 10v4"/></svg>
+          <span>Fixed Income</span>
+        </button>
+        <button class="tab" data-tab="optimizer" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M4 12h16"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+          <span>Optimizer</span>
+        </button>
+        <button class="tab" data-tab="portfolio" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg>
+          <span>Portfolio</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>API-first analytics · v0.1.0</span>
+        <span>Educational use only. Not investment advice.</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Future Prediction</h1>
+          <p id="page-subtitle">Simulate future stock price ranges from historical returns</p>
+        </div>
+        <div class="topbar-right">
+          <a class="topbar-link" href="/docs" target="_blank" rel="noopener">API docs</a>
+          <span id="api-status" class="status-chip">Checking API…</span>
+        </div>
+      </header>
+
+      <!-- ============================================================ FORECAST -->
+      <section id="tab-forecast" class="tab-panel active" role="tabpanel">
+        <div class="layout-split">
+          <form id="forecast-form" class="card form-card">
+            <h2>Forecast setup</h2>
+            <div class="field">
+              <label for="forecast-symbol">Ticker symbol</label>
+              <input id="forecast-symbol" type="text" value="AAPL" placeholder="AAPL" autocomplete="off" required />
+            </div>
+            <div class="field">
+              <label for="forecast-source">Data source</label>
+              <select id="forecast-source">
+                <option value="sample" selected>Demo data (synthetic)</option>
+              </select>
+              <p id="forecast-source-note" class="hint source-note"></p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="forecast-lookback">Lookback</label>
+                <select id="forecast-lookback">
+                  <option value="180">6 months</option>
+                  <option value="365" selected>1 year</option>
+                  <option value="730">2 years</option>
+                  <option value="1825">5 years</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="forecast-horizon">Horizon (trading days)</label>
+                <input id="forecast-horizon" type="number" min="1" max="252" value="30" required />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="forecast-model">Model</label>
+                <select id="forecast-model">
+                  <option value="gbm">GBM (drift + volatility)</option>
+                  <option value="bootstrap">Historical bootstrap</option>
+                  <option value="ensemble" selected>Ensemble (GBM + bootstrap)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="forecast-confidence">Confidence band</label>
+                <select id="forecast-confidence">
+                  <option value="0.8">80%</option>
+                  <option value="0.9" selected>90%</option>
+                  <option value="0.95">95%</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="forecast-sims">Simulations</label>
+                <input id="forecast-sims" type="number" min="100" max="20000" step="100" value="2000" required />
+              </div>
+              <div class="field">
+                <label for="forecast-seed">Random seed</label>
+                <input id="forecast-seed" type="number" value="42" required />
+              </div>
+            </div>
+            <label class="check" for="forecast-use-cache">
+              <input id="forecast-use-cache" type="checkbox" />
+              <span>Use cached market data</span>
+            </label>
+            <div class="btn-group">
+              <button type="submit" class="btn primary" id="forecast-submit">Run prediction</button>
+              <button type="button" class="btn" id="forecast-demo">Offline demo</button>
+            </div>
+            <p class="hint">
+              Generates thousands of simulated price paths from historical returns.
+              Statistical projection only — not investment advice or a guarantee.
+            </p>
+          </form>
+
+          <div class="content-col">
+            <div id="forecast-error" class="alert error hidden" role="alert"></div>
+            <div class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <h2 id="forecast-title">Price forecast</h2>
+                  <p id="forecast-subtitle" class="muted">Choose a ticker and run a prediction to see the simulated range.</p>
+                </div>
+                <div class="card-head-right">
+                  <span id="forecast-badge" class="badge">Ready</span>
+                  <div class="btn-group">
+                    <button type="button" id="forecast-download-csv" class="btn small" disabled>Download CSV</button>
+                    <button type="button" id="forecast-download-png" class="btn small" disabled>Save PNG</button>
+                  </div>
+                </div>
+              </div>
+              <div class="chart-wrap" id="forecast-chart-wrap">
+                <canvas id="forecast-chart"></canvas>
+                <div id="forecast-tooltip" class="chart-tooltip hidden"></div>
+                <div id="forecast-empty" class="empty-state">
+                  <strong>No forecast yet</strong>
+                  <span>Run a prediction to chart price history, the simulated median path, and the confidence band.</span>
+                </div>
+              </div>
+              <div class="legend" id="forecast-legend">
+                <span><i class="swatch hist"></i>Historical price</span>
+                <span><i class="swatch band"></i>Confidence interval</span>
+                <span><i class="swatch mean"></i>Simulated mean</span>
+                <span><i class="swatch median"></i>Simulated median</span>
+              </div>
+              <details id="forecast-table-details" class="results-details hidden">
+                <summary>Projection table</summary>
+                <div class="table-wrap">
+                  <table id="forecast-table" class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Mean</th>
+                        <th>Median</th>
+                        <th>Lower</th>
+                        <th>Upper</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </details>
+            </div>
+
+            <div id="forecast-metrics" class="metrics-grid"></div>
+
+            <div class="card" id="backtest-card">
+              <div class="card-head">
+                <div>
+                  <h2>Model validation</h2>
+                  <p class="muted">
+                    Rolling-origin backtest: fit on past data, forecast each horizon, and compare with what actually happened.
+                  </p>
+                </div>
+                <div class="card-head-right">
+                  <span id="backtest-badge" class="badge">Not run</span>
+                  <button type="button" id="backtest-submit" class="btn small">Validate model</button>
+                </div>
+              </div>
+              <div id="backtest-error" class="alert error hidden" role="alert"></div>
+              <p id="backtest-empty" class="hint">
+                Run a validation to see forecast error vs a naive last-price baseline, directional accuracy,
+                and empirical confidence-band coverage.
+              </p>
+              <div id="backtest-results" class="hidden">
+                <div id="backtest-metrics" class="metrics-grid"></div>
+                <div class="table-wrap">
+                  <table id="backtest-table" class="data-table">
+                    <thead></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ RISK -->
+      <section id="tab-risk" class="tab-panel" role="tabpanel">
+        <div class="layout-split">
+          <form id="risk-form" class="card form-card">
+            <h2>VaR &amp; Expected Shortfall</h2>
+            <div class="field">
+              <label for="risk-weights">Portfolio weights (JSON array)</label>
+              <textarea id="risk-weights" class="mono" rows="2">[0.5, 0.3, 0.2]</textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="risk-method">Method</label>
+                <select id="risk-method">
+                  <option value="parametric" selected>Parametric (variance–covariance)</option>
+                  <option value="historical">Historical simulation</option>
+                  <option value="monte_carlo">Monte Carlo</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="risk-confidence">Confidence</label>
+                <select id="risk-confidence">
+                  <option value="0.95" selected>95%</option>
+                  <option value="0.99">99%</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="risk-value">Portfolio value</label>
+                <input id="risk-value" type="number" value="1000000" step="1000" />
+              </div>
+              <div class="field">
+                <label for="risk-horizon">Horizon (periods)</label>
+                <input id="risk-horizon" type="number" min="1" value="1" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="risk-cov">Covariance matrix (JSON, per period)</label>
+              <textarea id="risk-cov" class="mono" rows="5">[[0.0004, 0.0001, 0.00005],
+ [0.0001, 0.0003, 0.00004],
+ [0.00005, 0.00004, 0.0002]]</textarea>
+            </div>
+            <div class="field">
+              <label for="risk-returns">Historical returns matrix (JSON, optional — required for historical)</label>
+              <textarea id="risk-returns" class="mono" rows="3" placeholder="[[0.01, -0.02, 0.003], [-0.005, 0.01, 0.001], ...]"></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="risk-sims">Monte Carlo simulations</label>
+                <input id="risk-sims" type="number" min="100" max="100000" step="100" value="5000" />
+              </div>
+              <div class="field">
+                <label for="risk-seed">Seed</label>
+                <input id="risk-seed" type="number" value="42" />
+              </div>
+            </div>
+            <button type="submit" class="btn primary">Calculate risk</button>
+            <p class="hint">VaR and ES are reported as positive loss amounts. Covariance is used by parametric and Monte Carlo methods.</p>
+          </form>
+
+          <div class="content-col">
+            <div id="risk-error" class="alert error hidden" role="alert"></div>
+            <div id="risk-results" class="content-col">
+              <div class="card">
+                <div class="card-head">
+                  <div><h2>Risk results</h2><p class="muted">Run a calculation to see loss estimates at your confidence level.</p></div>
+                </div>
+                <div id="risk-metrics" class="metrics-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= STRESS & DD -->
+      <section id="tab-stress" class="tab-panel" role="tabpanel">
+        <div class="layout-split">
+          <form id="stress-form" class="card form-card">
+            <h2>Stress, drawdown &amp; contributions</h2>
+            <div class="field">
+              <label for="stress-weights">Portfolio weights (JSON array)</label>
+              <textarea id="stress-weights" class="mono" rows="2">[0.4, 0.3, 0.2, 0.1]</textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="stress-value">Portfolio value</label>
+                <input id="stress-value" type="number" value="1000000" step="1000" />
+              </div>
+              <div class="field">
+                <label for="stress-replay">Replay window (periods)</label>
+                <input id="stress-replay" type="number" min="1" value="2" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="stress-scenarios">Named scenarios: shock per asset (JSON object)</label>
+              <textarea id="stress-scenarios" class="mono" rows="4">{"Equity crash": [-0.25, -0.10, -0.05, 0.02],
+ "Rates shock": [-0.05, -0.08, -0.03, -0.02],
+ "Risk rally": [0.15, 0.05, 0.04, 0.03]}</textarea>
+            </div>
+            <div class="field">
+              <label for="stress-returns">Asset returns matrix (JSON, shape n_periods × n_assets)</label>
+              <textarea id="stress-returns" class="mono" rows="7">[[0.010, 0.005, 0.003, 0.002],
+ [-0.020, -0.008, 0.002, 0.004],
+ [0.015, 0.006, 0.001, 0.001],
+ [-0.012, -0.010, 0.004, 0.005],
+ [0.008, 0.004, -0.002, 0.001],
+ [0.005, 0.007, 0.003, 0.002]]</textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="stress-cov-method">Covariance estimator</label>
+                <select id="stress-cov-method">
+                  <option value="sample" selected>Sample</option>
+                  <option value="ewma">EWMA</option>
+                  <option value="shrinkage">Diagonal shrinkage</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="stress-cov-param">Decay / shrinkage</label>
+                <input id="stress-cov-param" type="number" step="0.01" value="0.94" />
+              </div>
+            </div>
+            <button type="submit" class="btn primary">Run stress diagnostics</button>
+            <p class="hint">All analytics use the same weights and asset return matrix. Historical replay compounds the worst window.</p>
+          </form>
+
+          <div class="content-col">
+            <div id="stress-error" class="alert error hidden" role="alert"></div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Drawdown &amp; covariance</h2>
+                  <p id="stress-subtitle" class="muted">Run diagnostics to compute drawdowns, stress losses, and risk contributions.</p>
+                </div>
+                <span id="stress-badge" class="badge">Ready</span>
+              </div>
+              <div id="stress-metrics" class="metrics-grid"></div>
+              <div id="stress-contributions" class="weights-list"></div>
+              <div id="stress-cov-table-wrap" class="table-wrap hidden">
+                <table id="stress-cov-table" class="data-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Scenario results</h2>
+                  <p class="muted">P&amp;L and loss for each named scenario and historical replay window.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="stress-table" class="data-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= ATTRIBUTION -->
+      <section id="tab-attribution" class="tab-panel" role="tabpanel">
+        <div class="layout-split">
+          <form id="attribution-form" class="card form-card">
+            <h2>Brinson–Fachler attribution</h2>
+            <div class="field">
+              <label for="attr-pw">Portfolio weights (JSON object)</label>
+              <textarea id="attr-pw" class="mono" rows="2">{"Equity": 0.55, "Fixed Income": 0.30, "Commodities": 0.15}</textarea>
+            </div>
+            <div class="field">
+              <label for="attr-bw">Benchmark weights (JSON object)</label>
+              <textarea id="attr-bw" class="mono" rows="2">{"Equity": 0.50, "Fixed Income": 0.40, "Commodities": 0.10}</textarea>
+            </div>
+            <div class="field">
+              <label for="attr-pr">Portfolio segment returns (JSON object)</label>
+              <textarea id="attr-pr" class="mono" rows="2">{"Equity": 0.074, "Fixed Income": 0.018, "Commodities": 0.041}</textarea>
+            </div>
+            <div class="field">
+              <label for="attr-br">Benchmark segment returns (JSON object)</label>
+              <textarea id="attr-br" class="mono" rows="2">{"Equity": 0.068, "Fixed Income": 0.022, "Commodities": 0.035}</textarea>
+            </div>
+            <button type="submit" class="btn primary">Run attribution</button>
+            <p class="hint">Active return decomposes into allocation, selection, and interaction effects.</p>
+          </form>
+
+          <div class="content-col">
+            <div id="attribution-error" class="alert error hidden" role="alert"></div>
+            <div class="card">
+              <div class="card-head">
+                <div><h2>Attribution results</h2><p id="attribution-subtitle" class="muted">Run attribution to populate the table.</p></div>
+                <span id="attribution-badge" class="badge">Ready</span>
+              </div>
+              <div id="attribution-metrics" class="metrics-grid"></div>
+              <div class="table-wrap">
+                <table id="attribution-table" class="data-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= PERFORMANCE -->
+      <section id="tab-performance" class="tab-panel" role="tabpanel">
+        <div class="layout-split">
+          <form id="performance-form" class="card form-card">
+            <h2>Performance metrics</h2>
+            <div class="field">
+              <label for="perf-returns">Portfolio returns (JSON array)</label>
+              <textarea id="perf-returns" class="mono" rows="5">[0.012, -0.006, 0.018, 0.004, -0.011, 0.009, 0.015, -0.003, 0.007, 0.011, -0.008, 0.014]</textarea>
+            </div>
+            <div class="field">
+              <label for="perf-benchmark">Benchmark returns (JSON array, optional)</label>
+              <textarea id="perf-benchmark" class="mono" rows="5">[0.009, -0.004, 0.013, 0.003, -0.008, 0.007, 0.011, -0.002, 0.006, 0.008, -0.005, 0.010]</textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="perf-rf">Risk-free rate (annual)</label>
+                <input id="perf-rf" type="number" value="0.02" step="0.001" />
+              </div>
+              <div class="field">
+                <label for="perf-ppy">Periods per year</label>
+                <input id="perf-ppy" type="number" value="12" min="1" />
+              </div>
+            </div>
+            <button type="submit" class="btn primary">Calculate performance</button>
+            <p class="hint">Benchmark-relative metrics appear when benchmark returns are provided (same length as portfolio returns).</p>
+          </form>
+
+          <div class="content-col">
+            <div id="performance-error" class="alert error hidden" role="alert"></div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Portfolio performance</h2>
+                  <p id="performance-subtitle" class="muted">Run metrics to see return, volatility, risk-adjusted ratios, and drawdown.</p>
+                </div>
+                <span id="performance-badge" class="badge">Ready</span>
+              </div>
+              <div id="performance-metrics" class="metrics-grid"></div>
+              <div id="performance-benchmark-wrap" class="table-wrap hidden">
+                <table id="performance-benchmark-table" class="data-table">
+                  <thead>
+                    <tr><th>Benchmark-relative metric</th><th>Value</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ BONDS -->
+      <section id="tab-bonds" class="tab-panel" role="tabpanel">
+        <div class="layout-split">
+          <form id="bond-form" class="card form-card">
+            <h2>Bond analytics</h2>
+            <div class="field-row">
+              <div class="field">
+                <label for="bond-face">Face value</label>
+                <input id="bond-face" type="number" value="1000" step="1" />
+              </div>
+              <div class="field">
+                <label for="bond-coupon">Coupon rate (annual)</label>
+                <input id="bond-coupon" type="number" value="0.05" step="0.001" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="bond-ytm">Yield to maturity (annual)</label>
+                <input id="bond-ytm" type="number" value="0.045" step="0.001" />
+              </div>
+              <div class="field">
+                <label for="bond-maturity">Maturity (years)</label>
+                <input id="bond-maturity" type="number" value="10" step="0.5" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="bond-frequency">Coupon frequency per year</label>
+              <select id="bond-frequency">
+                <option value="1">1 (annual)</option>
+                <option value="2" selected>2 (semiannual)</option>
+                <option value="4">4 (quarterly)</option>
+                <option value="12">12 (monthly)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn primary">Price bond</button>
+            <p class="hint">Bullet bond with periodic coupons; yields are annual nominal rates compounded at the coupon frequency.</p>
+          </form>
+
+          <div class="content-col">
+            <div id="bond-error" class="alert error hidden" role="alert"></div>
+            <div class="card">
+              <div class="card-head">
+                <div><h2>Bond results</h2><p class="muted">Enter bond terms to compute price, duration, convexity, and DV01.</p></div>
+              </div>
+              <div id="bond-metrics" class="metrics-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ OPTIMIZER -->
+      <section id="tab-optimizer" class="tab-panel" role="tabpanel">
+        <div class="layout-split">
+          <form id="optimizer-form" class="card form-card">
+            <h2>Mean–variance optimizer</h2>
+            <div class="field">
+              <label for="opt-mu">Expected returns per asset (JSON array)</label>
+              <textarea id="opt-mu" class="mono" rows="2">[0.075, 0.060, 0.025, 0.040]</textarea>
+            </div>
+            <div class="field">
+              <label for="opt-cov">Annual covariance matrix (JSON)</label>
+              <textarea id="opt-cov" class="mono" rows="6">[[0.0400, 0.0080, 0.0010, 0.0020],
+ [0.0080, 0.0500, 0.0015, 0.0025],
+ [0.0010, 0.0015, 0.0060, 0.0005],
+ [0.0020, 0.0025, 0.0005, 0.0320]]</textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="opt-lambda">Risk aversion</label>
+                <input id="opt-lambda" type="number" value="3" step="0.5" min="0" />
+              </div>
+              <div class="field">
+                <label for="opt-target">Target return (optional)</label>
+                <input id="opt-target" type="number" value="" step="0.005" placeholder="e.g. 0.05" />
+              </div>
+            </div>
+            <button type="submit" class="btn primary">Optimize portfolio</button>
+            <p class="hint">Maximizes expected return minus risk aversion × variance, long-only with full investment.</p>
+          </form>
+
+          <div class="content-col">
+            <div id="optimizer-error" class="alert error hidden" role="alert"></div>
+            <div class="card">
+              <div class="card-head">
+                <div><h2>Optimal portfolio</h2><p class="muted">Run the optimizer to see weights and portfolio statistics.</p></div>
+              </div>
+              <div id="optimizer-metrics" class="metrics-grid"></div>
+              <div id="optimizer-weights" class="weights-list"></div>
+            </div>
+            <div class="card" id="frontier-card">
+              <div class="card-head">
+                <div>
+                  <h2>Efficient frontier</h2>
+                  <p id="frontier-subtitle" class="muted">Run the optimizer to plot risk–return trade-offs from the same inputs.</p>
+                </div>
+                <span id="frontier-badge" class="badge">Not plotted</span>
+              </div>
+              <div class="chart-wrap frontier-wrap" id="frontier-chart-wrap">
+                <canvas id="frontier-chart"></canvas>
+                <div id="frontier-empty" class="empty-state">
+                  <strong>No frontier yet</strong>
+                  <span>Run the optimizer to compute the frontier.</span>
+                </div>
+              </div>
+              <div class="legend">
+                <span><i class="swatch frontier"></i>Efficient frontier</span>
+                <span><i class="swatch optimal"></i>Current optimal portfolio</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ============================================================ PORTFOLIO -->
+      <section id="tab-portfolio" class="tab-panel" role="tabpanel">
+        <div class="layout-split">
+          <form id="portfolio-form" class="card form-card">
+            <h2>Portfolio valuation</h2>
+            <div class="field-row">
+              <div class="field">
+                <label for="portfolio-name">Portfolio name</label>
+                <input id="portfolio-name" type="text" value="Demo Fund" />
+              </div>
+              <div class="field">
+                <label for="portfolio-cash">Cash</label>
+                <input id="portfolio-cash" type="number" value="25000" step="100" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="portfolio-positions">Positions (JSON array)</label>
+              <textarea id="portfolio-positions" class="mono" rows="9">[
+  {"symbol": "AAPL", "quantity": 100, "price": 190.0, "asset_class": "equity", "sector": "Technology", "currency": "USD"},
+  {"symbol": "AGG", "quantity": 500, "price": 98.0, "asset_class": "fixed_income", "sector": "Rates", "currency": "USD"},
+  {"symbol": "SAP", "quantity": 20, "price": 150.0, "asset_class": "equity", "sector": "Technology", "currency": "EUR"}
+]</textarea>
+            </div>
+            <button type="submit" class="btn primary">Value portfolio</button>
+            <p class="hint">
+              NAV = sum(quantity × price) + cash. Weights are signed fractions of NAV; exposures group
+              market value by asset class, sector, and currency.
+            </p>
+          </form>
+
+          <div class="content-col">
+            <div id="portfolio-error" class="alert error hidden" role="alert"></div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Portfolio summary</h2>
+                  <p id="portfolio-subtitle" class="muted">Run valuation to see NAV, weights, and exposures.</p>
+                </div>
+                <span id="portfolio-badge" class="badge">Ready</span>
+              </div>
+              <div id="portfolio-metrics" class="metrics-grid"></div>
+              <div id="portfolio-exposures" class="weights-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Positions</h2>
+                  <p class="muted">Market value and NAV weight per position.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="portfolio-table" class="data-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
