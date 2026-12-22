@@ -66,3 +66,4 @@ OPENALADDIN_E2E=1 uv run pytest -q tests/test_ui_e2e.py
 MIT — see `LICENSE`. Provided for educational and research purposes only — not investment advice.
 Forecasts are statistical scenario simulations from historical data and are not guarantees.
 # OpenAladdin
+# OpenAladdin
